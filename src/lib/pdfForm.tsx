@@ -20,7 +20,7 @@ const s = StyleSheet.create({
   photo: { width: 78, height: 96, objectFit: "cover" },
   photoHint: { fontSize: 7.5, color: "#999", textAlign: "center" },
   titleWrap: { flex: 1, alignItems: "center", paddingTop: 0, paddingHorizontal: 6 },
-  logo: { width: 38, height: 38, objectFit: "contain", marginBottom: 4 },
+  logo: { width: 118, height: 118, objectFit: "contain", borderRadius: 59 },
   title: { fontSize: 14.5, fontFamily: "Helvetica-Bold", color: RED, textDecoration: "underline", textAlign: "center", letterSpacing: 0.3 },
   city: { fontSize: 15, fontFamily: "Helvetica-Bold", color: RED, textDecoration: "underline", marginTop: 6 },
   meta: { fontSize: 8.5, color: "#444", marginTop: 6 },
@@ -145,9 +145,15 @@ export function FormPage({
           showSpousePhoto ? <PhotoBox file={m.spousePhoto} hint="Spouse photo" /> : <View style={{ width: 78 }} />
         ) : null}
         <View style={[s.titleWrap, settings.logo?.data ? {} : { paddingTop: 14 }]}>
-          {settings.logo?.data ? <Image style={s.logo} src={settings.logo.data} /> : null}
-          <Text style={s.title}>{settings.assocName.toUpperCase()}</Text>
-          {settings.assocAddress ? <Text style={s.city}>{settings.assocAddress.toUpperCase()}</Text> : null}
+          {settings.logo?.data ? (
+            // The round logo already carries the association's name, so it replaces the title text.
+            <Image style={s.logo} src={settings.logo.data} />
+          ) : (
+            <>
+              <Text style={s.title}>{settings.assocName.toUpperCase()}</Text>
+              {settings.assocAddress ? <Text style={s.city}>{settings.assocAddress.toUpperCase()}</Text> : null}
+            </>
+          )}
           {on("memberId") || on("joinDate") ? (
             <Text style={s.meta}>
               {on("memberId") ? `Member ID: ${memberCode(m)}` : ""}

@@ -147,7 +147,7 @@ export default function PdfDialog({ members, onClose }: { members: Member[]; onC
 async function settingsWithLogo(): Promise<Settings> {
   const settings: Settings = { ...getSettings() };
   if (!settings.logo?.data) {
-    const data = await publicFileAsDataUrl("/logo.png");
+    const data = await publicFileAsDataUrl("/logo-print.png");
     if (data) settings.logo = { name: "logo.png", type: "image/png", data };
   }
   settings.watermark = await publicFileAsDataUrl("/logo-watermark.png");
