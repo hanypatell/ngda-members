@@ -53,7 +53,7 @@ export default function MemberProfile({ id }: { id: string }) {
       <Link href="/members" className="mb-4 inline-block text-sm text-gray-600 hover:text-brand">← All members</Link>
 
       {m.deletedAt ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-accent-dark">
           This member is in the trash since {formatDate(m.deletedAt)}.
           <button className="btn-outline" disabled={busy} onClick={() => run(() => restoreMember(m.id))}>Restore</button>
         </div>
@@ -123,7 +123,7 @@ export default function MemberProfile({ id }: { id: string }) {
         <div className="space-y-6">
           <section className="card p-5">
             <h2 className="mb-3 font-semibold text-brand">Documents</h2>
-            {missing.length ? <p className="mb-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">Missing: {missing.join(", ")}</p> : null}
+            {missing.length ? <p className="mb-3 rounded-lg bg-accent-soft p-2 text-xs text-accent-dark">Missing: {missing.join(", ")}</p> : null}
             <ul className="space-y-2">
               {DOCUMENTS.map((d) => {
                 const f = m.documents[d.key];

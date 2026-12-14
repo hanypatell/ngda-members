@@ -1,39 +1,61 @@
 @import "tailwindcss";
 
+/* Colour stack (from the Morweb association palette): teal primary, warm orange accent,
+   soft rose, deep navy and a warm off-white background. Teal text uses the darker shades
+   so it stays readable on white. */
 @theme inline {
-  --color-brand: #b3261e;
-  --color-brand-dark: #8c1d17;
-  --color-brand-soft: #f9ecea;
-  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  --color-brand: #00877e;
+  --color-brand-dark: #00655e;
+  --color-brand-deep: #00443f;
+  --color-brand-soft: #cceeeb;
+  --color-brand-light: #00a99d;
+  --color-accent: #ffac48;
+  --color-accent-dark: #99672b;
+  --color-accent-soft: #fde9d0;
+  --color-rose: #e79ca0;
+  --color-rose-soft: #f5d7d9;
+  --color-navy: #082f43;
+  --color-navy-light: #0e4560;
+  --color-sand: #efefea;
+  --color-ink: #22201d;
+  --font-sans: var(--font-body), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
 }
 
 html,
 body {
-  background: #f6f7f9;
-  color: #1f2328;
+  background: var(--color-sand);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-gray-200 bg-white;
+    @apply rounded-2xl border border-black/5 bg-white shadow-[0_1px_2px_rgba(8,47,67,0.04),0_4px_16px_rgba(8,47,67,0.04)];
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white hover:bg-brand-dark;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-brand text-white shadow-sm hover:bg-brand-dark;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 border border-black/10 bg-white text-ink hover:border-brand/40 hover:bg-brand-soft/40;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 text-gray-700 hover:bg-gray-100;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 text-gray-700 hover:bg-black/5;
   }
   .btn-danger {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 border border-red-200 bg-white text-red-700 hover:bg-red-50;
   }
   .input {
-    @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-gray-700;

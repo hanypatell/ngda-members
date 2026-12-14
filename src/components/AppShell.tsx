@@ -70,8 +70,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           key={n.href}
           href={n.href}
           onClick={() => setOpen(false)}
-          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-            active(n.href) ? "bg-brand-soft text-brand" : "text-gray-700 hover:bg-gray-100"
+          className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+            active(n.href)
+              ? "bg-white/10 text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-accent"
+              : "text-white/70 hover:bg-white/5 hover:text-white"
           }`}
         >
           <Icon d={n.icon} />
@@ -84,21 +86,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       {/* Sidebar (desktop) */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-gray-200 bg-white p-4 md:flex md:sticky md:top-0 md:h-screen">
+      <aside className="hidden w-64 shrink-0 flex-col bg-navy bg-[radial-gradient(circle_at_20%_0%,rgba(0,169,157,0.25),transparent_45%)] p-5 md:flex md:sticky md:top-0 md:h-screen">
         <Brand />
-        <div className="mt-6 flex-1">{nav}</div>
+        <p className="mt-8 mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">Menu</p>
+        <div className="flex-1">{nav}</div>
         <Account email={session.user.email ?? ""} onLogout={doLogout} />
       </aside>
 
       {/* Top bar (mobile) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-navy px-4 py-3 md:hidden">
         <Brand />
-        <button className="btn-ghost" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+        <button className="rounded-lg p-2 text-white hover:bg-white/10" onClick={() => setOpen((o) => !o)} aria-label="Menu">
           <Icon d="M4 6h16M4 12h16M4 18h16" />
         </button>
       </header>
       {open ? (
-        <div className="border-b border-gray-200 bg-white p-4 md:hidden">
+        <div className="sticky top-[60px] z-20 bg-navy p-4 pt-1 shadow-lg md:hidden">
           {nav}
           <div className="mt-4">
             <Account email={session.user.email ?? ""} onLogout={doLogout} />
@@ -107,7 +110,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       <main className="min-w-0 flex-1">
-        <div className="mx-auto max-w-6xl p-4 md:p-8">
+        <div className="mx-auto max-w-6xl p-4 md:p-10">
           {load.status === "error" ? (
             <div className="card p-8 text-center">
               <p className="text-sm text-red-700">{load.error}</p>
@@ -128,10 +131,10 @@ function Brand() {
   const settings = useSettings();
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <Logo src={settings.logo?.data} size={36} />
+      <Logo src={settings.logo?.data} size={44} />
       <span className="leading-tight">
-        <span className="block text-sm font-bold text-brand">NGDA Members</span>
-        <span className="block text-xs text-gray-500">Surat</span>
+        <span className="block font-display text-[17px] font-semibold text-white">NGDA Members</span>
+        <span className="block text-xs text-white/60">North Gujarat Doctors&apos; Assoc.</span>
       </span>
     </Link>
   );
@@ -139,9 +142,12 @@ function Brand() {
 
 function Account({ email, onLogout }: { email: string; onLogout: () => void }) {
   return (
-    <div className="border-t border-gray-200 pt-3">
-      <p className="truncate text-xs text-gray-500" title={email}>{email}</p>
-      <button className="btn-ghost mt-1 -ml-3" onClick={onLogout}>Log out</button>
+    <div className="rounded-xl bg-white/5 p-3">
+      <p className="text-[11px] uppercase tracking-wider text-white/40">Signed in as</p>
+      <p className="mt-0.5 truncate text-sm text-white/90" title={email}>{email}</p>
+      <button className="mt-2 text-sm font-medium text-accent hover:text-white" onClick={onLogout}>
+        Log out
+      </button>
     </div>
   );
 }

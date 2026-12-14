@@ -2,12 +2,12 @@
 /* eslint-disable jsx-a11y/alt-text -- react-pdf <Image> has no alt prop */
 
 import { Document, Font, Image, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { Member, Settings } from "./types";
 import { FIELDS, type FieldDef } from "./fields";
 import { DOCUMENTS } from "./options";
 import { dataUrlToBytes } from "./files";
-import { FormPage, Watermark } from "./pdfForm";
+import { FormPage, PageNo, Watermark } from "./pdfForm";
 
 // Never break words with hyphens (e.g. "Medi-cine").
 Font.registerHyphenationCallback((word) => [word]);
@@ -64,16 +64,16 @@ function Header({ settings }: { settings: Settings }) {
   );
 }
 
-function Footer() {
+function Footer({ onPage }: { onPage?: (pageNumber: number) => void }) {
   return (
     <View style={s.footer} fixed>
       <Text>Downloaded on {today()}</Text>
-      <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+      <PageNo onPage={onPage} />
     </View>
   );
 }
 
-function DocImagePages({ m }: { m: Member }) {
+function DocImagePages({ m, onPage }: { m: Member; onPage: (slot: string, pageNumber: number) => void }) {
   return (
     <>
       {DOCUMENTS.map((d) => {
@@ -85,7 +85,7 @@ function DocImagePages({ m }: { m: Member }) {
               {m.name} · {d.label}
             </Text>
             <Image style={s.docImage} src={f.data} />
-            <Footer />
+            <Footer onPage={(n) => onPage(d.key, n)} />
           </Page>
         );
       })}
@@ -136,38 +136,92 @@ export async function buildPdf(members: Member[], opts: PdfOptions, settings: Se
   }
 
   const withDocs = opts.layout === "profileDocs";
+  // Each rendered page reports which member and which part (form / document) it belongs to,
+  // so the pages can be put in order: member 1 form, member 1 documents, member 2 form, ...
+  const slotOfPage = new Map<number, string>();
   const doc = (
     <Document title="NGDA member profiles">
-      {members.map((m) => (
-        <ProfileGroup key={m.id} m={m} fields={fields} includePhoto={opts.includePhoto} settings={settings} withDocs={withDocs} />
+      {members.map((m, i) => (
+        <ProfileGroup
+          key={m.id}
+          m={m}
+          fields={fields}
+          includePhoto={opts.includePhoto}
+          settings={settings}
+          withDocs={withDocs}
+          onPage={(slot, n) => slotOfPage.set(n, `${i}:${slot}`)}
+        />
       ))}
     </Document>
   );
-  const base = await pdf(doc).toBlob();
-  if (!withDocs) return base;
+  const rendered = await PDFDocument.load(await (await pdf(doc).toBlob()).arrayBuffer());
+  const out = await PDFDocument.create();
+  out.setTitle("NGDA member profiles");
+  // One copy call, so the logo and watermark are stored once, not once per page.
+  const copied = await out.copyPages(rendered, rendered.getPageIndices());
+  const used = new Set<number>();
+  const addSlot = (slot: string) =>
+    copied.forEach((p, idx) => {
+      if (slotOfPage.get(idx + 1) === slot && !used.has(idx)) {
+        used.add(idx);
+        out.addPage(p);
+      }
+    });
 
-  // Uploaded PDF documents are appended page by page after all profiles.
-  const pdfDocs = members.flatMap((m) => DOCUMENTS.map((d) => m.documents[d.key]).filter((f) => f?.type === "application/pdf"));
-  if (!pdfDocs.length) return base;
-  const out = await PDFDocument.load(await base.arrayBuffer());
-  for (const f of pdfDocs) {
-    try {
-      const src = await PDFDocument.load(await dataUrlToBytes(f!.data!), { ignoreEncryption: true });
-      const pages = await out.copyPages(src, src.getPageIndices());
-      pages.forEach((p) => out.addPage(p));
-    } catch {
-      // A damaged or locked PDF is skipped rather than stopping the whole download.
+  for (let i = 0; i < members.length; i++) {
+    addSlot(`${i}:form`);
+    if (!withDocs) continue;
+    for (const d of DOCUMENTS) {
+      const f = members[i].documents[d.key];
+      if (!f?.data) continue;
+      if (f.type.startsWith("image/")) {
+        addSlot(`${i}:${d.key}`);
+      } else if (f.type === "application/pdf") {
+        try {
+          const src = await PDFDocument.load(await dataUrlToBytes(f.data), { ignoreEncryption: true });
+          (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
+        } catch {
+          // A damaged or locked PDF is skipped rather than stopping the whole download.
+        }
+      }
     }
   }
+  // Safety net: never drop a page, even if it could not be matched to a member.
+  copied.forEach((p, idx) => {
+    if (!used.has(idx)) out.addPage(p);
+  });
+
+  // Page numbers across the whole file, in the same place as the "Downloaded on" line.
+  const font = await out.embedFont(StandardFonts.Helvetica);
+  const total = out.getPageCount();
+  out.getPages().forEach((page, idx) => {
+    const label = `Page ${idx + 1} of ${total}`;
+    const size = 7.5;
+    const { width } = page.getSize();
+    page.drawText(label, { x: width - 42 - font.widthOfTextAtSize(label, size), y: 20.5, size, font, color: rgb(0.47, 0.47, 0.47) });
+  });
   const bytes = await out.save();
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }
 
-function ProfileGroup(props: { m: Member; fields: FieldDef[]; includePhoto: boolean; settings: Settings; withDocs: boolean }) {
+function ProfileGroup(props: {
+  m: Member;
+  fields: FieldDef[];
+  includePhoto: boolean;
+  settings: Settings;
+  withDocs: boolean;
+  onPage: (slot: string, pageNumber: number) => void;
+}) {
   return (
     <>
-      <FormPage m={props.m} keys={props.fields.map((f) => f.key)} includePhoto={props.includePhoto} settings={props.settings} />
-      {props.withDocs ? <DocImagePages m={props.m} /> : null}
+      <FormPage
+        m={props.m}
+        keys={props.fields.map((f) => f.key)}
+        includePhoto={props.includePhoto}
+        settings={props.settings}
+        onPage={(n) => props.onPage("form", n)}
+      />
+      {props.withDocs ? <DocImagePages m={props.m} onPage={props.onPage} /> : null}
     </>
   );
 }

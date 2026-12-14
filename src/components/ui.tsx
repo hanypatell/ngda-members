@@ -9,8 +9,8 @@ export function PageTitle({ title, sub, actions }: { title: string; sub?: string
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-        {sub ? <p className="mt-1 text-sm text-gray-500">{sub}</p> : null}
+        <h1 className="text-3xl font-semibold text-navy">{title}</h1>
+        {sub ? <p className="mt-1.5 text-sm text-gray-600">{sub}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -25,7 +25,7 @@ export function Avatar({ m, size = 40 }: { m: Pick<Member, "name" | "photo">; si
   }
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-brand"
+      className="grid shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-brand-deep"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {initials(m.name)}

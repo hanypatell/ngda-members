@@ -119,16 +119,20 @@ export function FormPage({
   keys,
   includePhoto,
   settings,
+  onPage,
 }: {
   m: Member;
   keys: string[];
   includePhoto: boolean;
   settings: Settings;
+  /** Called with each page number this form lands on; page numbers are then printed later. */
+  onPage?: (pageNumber: number) => void;
 }) {
   const on = (k: string) => keys.includes(k);
   const hasSpouse = !!m.spouse.name;
   const spouseAddr = hasSpouse ? (m.spouse.sameAddress ? m.residenceAddress : m.spouse.address) : "";
-  const showSpousePhoto = includePhoto && on("spouseName") && (m.membershipType === "Husband & Wife" || !!m.spousePhoto);
+  // Right-hand box: the spouse's photo only when one was uploaded (both are doctors / members); otherwise blank.
+  const showSpousePhoto = includePhoto && on("spouseName") && !!m.spousePhoto;
   let n = 0; // numbering of (1) (2) (3) under Address
   const childRows = Math.max(2, m.children.length);
   const anyAddress = on("clinicAddress") || on("residenceAddress");
@@ -139,11 +143,9 @@ export function FormPage({
   return (
     <Page size="A4" style={s.page}>
       <Watermark src={settings.watermark} />
-      {/* Title with photo boxes: spouse on the left, member on the right (as on the paper form) */}
+      {/* Doctor's photo on the left; spouse's photo (if both are doctors) on the right, otherwise blank */}
       <View style={s.top}>
-        {includePhoto ? (
-          showSpousePhoto ? <PhotoBox file={m.spousePhoto} hint="Spouse photo" /> : <View style={{ width: 78 }} />
-        ) : null}
+        {includePhoto ? <PhotoBox file={m.photo} hint="Passport size photo" /> : null}
         <View style={[s.titleWrap, settings.logo?.data ? {} : { paddingTop: 14 }]}>
           {settings.logo?.data ? (
             // The round logo already carries the association's name, so it replaces the title text.
@@ -162,7 +164,9 @@ export function FormPage({
             </Text>
           ) : null}
         </View>
-        {includePhoto ? <PhotoBox file={m.photo} hint="Passport size photo" /> : null}
+        {includePhoto ? (
+          showSpousePhoto ? <PhotoBox file={m.spousePhoto} hint="Spouse photo" /> : <View style={{ width: 78 }} />
+        ) : null}
       </View>
 
       <Row on={on} items={[["name", <Blank key="n" label="Name" value={m.name} />]]} />
@@ -324,7 +328,7 @@ export function FormPage({
 
       <View style={s.footer} fixed>
         <Text>Downloaded on {new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</Text>
-        <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+        <PageNo onPage={onPage} />
       </View>
     </Page>
   );
@@ -337,5 +341,21 @@ export function Watermark({ src }: { src?: string }) {
     <View fixed style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
       <Image src={src} style={{ width: 340, height: 340 }} />
     </View>
+  );
+}
+
+/**
+ * "Page x of y" – or, when onPage is given, an empty marker that reports which page it is on.
+ * The final page numbers are then stamped after member documents are put in place.
+ */
+export function PageNo({ onPage }: { onPage?: (pageNumber: number) => void }) {
+  return (
+    <Text
+      render={({ pageNumber, totalPages }) => {
+        if (!onPage) return `Page ${pageNumber} of ${totalPages}`;
+        onPage(pageNumber);
+        return " ";
+      }}
+    />
   );
 }

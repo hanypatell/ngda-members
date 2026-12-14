@@ -95,7 +95,7 @@ export default function ImportExportPage() {
             </div>
           </div>
           {result.problems.length ? (
-            <ul className="mt-3 list-disc space-y-0.5 rounded-lg bg-amber-50 p-3 pl-8 text-sm text-amber-900">
+            <ul className="mt-3 list-disc space-y-0.5 rounded-lg bg-accent-soft p-3 pl-8 text-sm text-accent-dark">
               {result.problems.map((p, i) => <li key={i}>{p}</li>)}
             </ul>
           ) : null}

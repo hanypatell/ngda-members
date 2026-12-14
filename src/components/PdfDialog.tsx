@@ -36,7 +36,7 @@ async function withFileData(members: Member[], layout: PdfLayout, includePhoto: 
 }
 
 export default function PdfDialog({ members, onClose }: { members: Member[]; onClose: () => void }) {
-  const [layout, setLayout] = useState<PdfLayout>(members.length > 1 ? "directory" : "profile");
+  const [layout, setLayout] = useState<PdfLayout>("profile");
   const [keys, setKeys] = useState<string[]>(PRESETS[0].keys);
   const [includePhoto, setIncludePhoto] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -129,7 +129,7 @@ export default function PdfDialog({ members, onClose }: { members: Member[]; onC
         </label>
       ) : null}
       {layout === "directory" && keys.length > 8 ? (
-        <p className="mt-3 text-xs text-amber-700">Tip: a directory reads best with 8 columns or fewer.</p>
+        <p className="mt-3 text-xs text-accent-dark">Tip: a directory reads best with 8 columns or fewer.</p>
       ) : null}
 
       {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}

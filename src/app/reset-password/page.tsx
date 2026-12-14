@@ -31,7 +31,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[#f6f7f9] p-4">
+    <div className="grid min-h-screen place-items-center bg-sand p-4">
       <div className="w-full max-w-sm">
         <h1 className="mb-4 text-center text-xl font-bold text-brand">Set a new password</h1>
         {session === undefined ? (
