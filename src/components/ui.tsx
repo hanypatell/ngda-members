@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { initials } from "@/lib/options";
 import { useFileUrl } from "@/lib/files";
 import type { Member } from "@/lib/types";
@@ -55,5 +56,33 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         <div className="p-5">{children}</div>
       </div>
     </div>
+  );
+}
+
+/** Association logo: the logo uploaded in Settings, else /logo.png, else "NG". */
+export function Logo({ src, size = 36 }: { src?: string; size?: number }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const url = src || "/logo.png";
+  if (failed === url) {
+    return (
+      <span
+        className="grid shrink-0 place-items-center rounded-lg bg-brand font-bold text-white"
+        style={{ width: size, height: size, fontSize: size * 0.38 }}
+      >
+        NG
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt="NGDA logo"
+      width={size}
+      height={size}
+      className="shrink-0 rounded-lg object-contain"
+      style={{ width: size, height: size }}
+      onError={() => setFailed(url)}
+    />
   );
 }

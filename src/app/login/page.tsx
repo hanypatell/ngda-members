@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { login, sendPasswordReset, useSession } from "@/lib/auth";
+import { Logo } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -56,7 +57,9 @@ export default function LoginPage() {
     <div className="grid min-h-screen place-items-center bg-[#f6f7f9] p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-brand text-base font-bold text-white">NG</span>
+          <div className="flex justify-center">
+            <Logo size={64} />
+          </div>
           <h1 className="mt-3 text-xl font-bold text-brand">North Gujarat Doctors&apos; Association</h1>
           <p className="text-sm text-gray-500">Member records · Surat</p>
         </div>

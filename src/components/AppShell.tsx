@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isIdleExpired, logout, touch, useSession } from "@/lib/auth";
-import { ensureLoaded, useLoadState } from "@/lib/store";
+import { ensureLoaded, useLoadState, useSettings } from "@/lib/store";
+import { Logo } from "./ui";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -124,9 +125,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function Brand() {
+  const settings = useSettings();
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm font-bold text-white">NG</span>
+      <Logo src={settings.logo?.data} size={36} />
       <span className="leading-tight">
         <span className="block text-sm font-bold text-brand">NGDA Members</span>
         <span className="block text-xs text-gray-500">Surat</span>
