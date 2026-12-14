@@ -83,4 +83,6 @@ export interface Settings {
   assocName: string;
   assocAddress: string;
   logo?: StoredFile;
+  /** Faint logo printed in the middle of PDF pages (data URL). Only used while making a PDF, never saved. */
+  watermark?: string;
 }

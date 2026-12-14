@@ -7,7 +7,7 @@ import type { Member, Settings } from "./types";
 import { FIELDS, type FieldDef } from "./fields";
 import { DOCUMENTS } from "./options";
 import { dataUrlToBytes } from "./files";
-import { FormPage } from "./pdfForm";
+import { FormPage, Watermark } from "./pdfForm";
 
 // Never break words with hyphens (e.g. "Medi-cine").
 Font.registerHyphenationCallback((word) => [word]);
@@ -99,6 +99,7 @@ function DirectoryDoc({ members, fields, settings }: { members: Member[]; fields
   return (
     <Document title="NGDA member directory">
       <Page size="A4" orientation={landscape ? "landscape" : "portrait"} style={s.page}>
+        <Watermark src={settings.watermark} />
         <Header settings={settings} />
         <Text style={{ fontSize: 12, fontFamily: "Helvetica-Bold", marginBottom: 6 }}>
           Member directory · {members.length} member{members.length === 1 ? "" : "s"}

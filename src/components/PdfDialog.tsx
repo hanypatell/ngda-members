@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Member } from "@/lib/types";
+import type { Member, Settings } from "@/lib/types";
 import { FIELDS, FIELD_GROUPS, PRESETS } from "@/lib/fields";
 import { getSettings } from "@/lib/store";
 import { downloadBlob, fileAsDataUrl } from "@/lib/files";
@@ -57,7 +57,7 @@ export default function PdfDialog({ members, onClose }: { members: Member[]; onC
       // Keep the order of fields as listed, not the order they were ticked.
       const ordered = FIELDS.map((f) => f.key).filter((k) => keys.includes(k));
       const ready = await withFileData(members, layout, includePhoto);
-      const blob = await buildPdf(ready, { layout, fieldKeys: ordered, includePhoto }, getSettings());
+      const blob = await buildPdf(ready, { layout, fieldKeys: ordered, includePhoto }, await settingsWithLogo());
       const stamp = new Date().toISOString().slice(0, 10);
       const name =
         members.length === 1
@@ -141,4 +141,32 @@ export default function PdfDialog({ members, onClose }: { members: Member[]; onC
       </div>
     </Modal>
   );
+}
+
+/** Settings for the PDF; uses the built-in NGDA logo when none was uploaded in Settings. */
+async function settingsWithLogo(): Promise<Settings> {
+  const settings: Settings = { ...getSettings() };
+  if (!settings.logo?.data) {
+    const data = await publicFileAsDataUrl("/logo.png");
+    if (data) settings.logo = { name: "logo.png", type: "image/png", data };
+  }
+  settings.watermark = await publicFileAsDataUrl("/logo-watermark.png");
+  return settings;
+}
+
+/** A file from the app's public folder as a data URL; undefined if it can't be loaded (the PDF is still made). */
+async function publicFileAsDataUrl(path: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(path);
+    if (!res.ok) return undefined;
+    const blob = await res.blob();
+    return await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  } catch {
+    return undefined;
+  }
 }

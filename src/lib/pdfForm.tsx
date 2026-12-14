@@ -19,7 +19,8 @@ const s = StyleSheet.create({
   photoBox: { width: 78, height: 96, borderWidth: 1, borderColor: "#999", alignItems: "center", justifyContent: "center" },
   photo: { width: 78, height: 96, objectFit: "cover" },
   photoHint: { fontSize: 7.5, color: "#999", textAlign: "center" },
-  titleWrap: { flex: 1, alignItems: "center", paddingTop: 14, paddingHorizontal: 6 },
+  titleWrap: { flex: 1, alignItems: "center", paddingTop: 0, paddingHorizontal: 6 },
+  logo: { width: 38, height: 38, objectFit: "contain", marginBottom: 4 },
   title: { fontSize: 14.5, fontFamily: "Helvetica-Bold", color: RED, textDecoration: "underline", textAlign: "center", letterSpacing: 0.3 },
   city: { fontSize: 15, fontFamily: "Helvetica-Bold", color: RED, textDecoration: "underline", marginTop: 6 },
   meta: { fontSize: 8.5, color: "#444", marginTop: 6 },
@@ -137,12 +138,14 @@ export function FormPage({
 
   return (
     <Page size="A4" style={s.page}>
+      <Watermark src={settings.watermark} />
       {/* Title with photo boxes: spouse on the left, member on the right (as on the paper form) */}
       <View style={s.top}>
         {includePhoto ? (
           showSpousePhoto ? <PhotoBox file={m.spousePhoto} hint="Spouse photo" /> : <View style={{ width: 78 }} />
         ) : null}
-        <View style={s.titleWrap}>
+        <View style={[s.titleWrap, settings.logo?.data ? {} : { paddingTop: 14 }]}>
+          {settings.logo?.data ? <Image style={s.logo} src={settings.logo.data} /> : null}
           <Text style={s.title}>{settings.assocName.toUpperCase()}</Text>
           {settings.assocAddress ? <Text style={s.city}>{settings.assocAddress.toUpperCase()}</Text> : null}
           {on("memberId") || on("joinDate") ? (
@@ -318,5 +321,15 @@ export function FormPage({
         <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
       </View>
     </Page>
+  );
+}
+
+/** Faint logo in the middle of the page, behind the text. Put it first inside <Page>. */
+export function Watermark({ src }: { src?: string }) {
+  if (!src) return null;
+  return (
+    <View fixed style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
+      <Image src={src} style={{ width: 340, height: 340 }} />
+    </View>
   );
 }
